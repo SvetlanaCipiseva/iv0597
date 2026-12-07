@@ -1,6 +1,6 @@
 "use strict";
 /* ================= pamati ================= */
-const PUBLIC_URL = ""; // GitHub Pages adrese (aizpilda pēc izvietošanas)
+const PUBLIC_URL = "https://svetlanacipiseva.github.io/iv0597/"; // GitHub Pages adrese (aizpilda pēc izvietošanas)
 const Y0 = 2016, LAST = 2026, E0 = 2021, K42 = 42;
 const NAMES = D.map(t => t.n).sort((a, b) => a.localeCompare(b, "lv"));
 const NSET = new Set(NAMES);
