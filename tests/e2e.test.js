@@ -84,6 +84,9 @@ for (const ter of TERR) {
     assert.equal(docx.buf.subarray(0, 2).toString(), "PK");
     const xlsx = await download(p, () => p.click("#dl-xlsx"));
     assert.equal(xlsx.buf.subarray(0, 2).toString(), "PK");
+    const pptx = await download(p, () => p.click("[data-pptx]"));
+    assert.equal(pptx.buf.subarray(0, 2).toString(), "PK"); assert.match(pptx.name, /_prezentacija\.pptx$/);
+    assert.ok(!/[\/]\x00/.test(pptx.buf.toString("latin1").slice(0, 0)));
     const zip = await download(p, () => p.click("[data-imgzip]"));
     assert.equal(zip.buf.subarray(0, 2).toString(), "PK");
     const prog = await download(p, () => p.locator("#v-r [data-progsave]").click(), "progress.json");
