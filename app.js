@@ -750,8 +750,8 @@ function renderDati() {
     return `<div class="task"><h3>${c.nr}. ${esc(c.l)} ${ptLab(c.nr)}</h3>
       <p class="note" style="margin-top:0">Avots: CSP tabula <a href="${c.url}" target="_blank" rel="noopener">${c.code}</a>, ${c.y}. gads${c.u ? ", " + esc(c.u) : ""}.</p>
       <p><b>Kāpēc šis rādītājs?</b> ${c.why}</p>
-      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn${done ? "" : " fill"} small" data-col="${c.k}">${done ? "Lejupielādēt vēlreiz" : "Lejupielādēt"}</button>
-      ${done ? `<span class="msg ok" style="margin:0">✓ Savākts ${esc(S.col[c.k])}. ${t ? `${esc(t)}: ${fx(c.f(t), c.d)}; ` : ""}Latvijā no ${fx(Math.min(...xs), c.d)} līdz ${fx(Math.max(...xs), c.d)}, mediāna ${fx(median(xs), c.d)}.</span>` : ""}</div></div>`;
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${done ? "" : `<button class="btn fill small" data-col="${c.k}">Ielādēt datus</button>`}
+      ${done ? `<span class="msg ok" style="margin:0">✓ Dati ielādēti lietotnē (${esc(S.col[c.k])}). ${t ? `${esc(t)}: ${fx(c.f(t), c.d)}; ` : ""}Latvijā no ${fx(Math.min(...xs), c.d)} līdz ${fx(Math.max(...xs), c.d)}, mediāna ${fx(median(xs), c.d)}.</span>` : ""}</div></div>`;
   }).join("");
 }
 const MAXMB = { geo: 100, csv: 5 };
@@ -777,10 +777,9 @@ function fallback(k) {
   else S.up[k] = { status: "fb", at: nowStr(), vals: fallbackVals(k), link: (S.up[k] && S.up[k].link) || "" };
   delete TMP["fb-" + k]; save(); renderAll();
 }
-function colCSV(c) { return "﻿" + ["Teritoriālā vienība,Rādītājs,Gads,Vērtība,Avots"].concat(NAMES.map(n => `"${n}","${c.l}","${c.y}",${num(c.f(n)) ? Math.round(c.f(n) * 100) / 100 : ""},"CSP ${c.code}"`)).join("\r\n") + "\r\n"; }
-async function collect(k) {
-  const c = COLK[k]; S.col[k] = nowStr(); save(); renderAll();
-  try { if (typeof saveFile === "function") await saveFile(`${c.nr}_${c.code}_${ascii(c.l).slice(0, 40)}.csv`, new Blob([colCSV(c)], { type: "text/csv" })); } catch (e) {}
+function collect(k) {
+  if (!COLK[k] || colOk(k)) return;
+  S.col[k] = nowStr(); save(); renderAll();
 }
 
 /* ================= Ģeodati (3.) ================= */

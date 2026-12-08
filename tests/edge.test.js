@@ -59,3 +59,16 @@ test("tumšais režīms: visas cilnes un kartes zīmējas bez kļūdām", { time
   await p.emulateMedia({ colorScheme: "dark" }); await p.waitForTimeout(400);
   assert.deepEqual(p.errors, []);
 });
+
+test("2.4–2.11: „Ielādēt datus” ielādē rādītāju lietotnē, bet neko nelejupielādē", { timeout: 60000 }, async () => {
+  const p = await T.page();
+  let downloads = 0; p.on("download", () => downloads++);
+  await p.click("[data-v=dati]");
+  await p.click('[data-col="vec"]');
+  await p.waitForFunction(() => !!S.col.vec);
+  await p.waitForTimeout(500);
+  assert.equal(downloads, 0);
+  assert.equal(await p.locator('[data-col="vec"]').count(), 0, "poga pazūd pēc ielādes");
+  assert.equal(await p.evaluate(() => PT("2.9").got), 0.5);
+  assert.deepEqual(p.errors, []);
+});
