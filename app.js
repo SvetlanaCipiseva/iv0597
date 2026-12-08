@@ -266,12 +266,15 @@ function outlineOf(polys) {
   }
   return lines;
 }
+const NLOW = new Map(NAMES.map(n => [n.toLocaleLowerCase("lv"), n]));
 function geoNameOf(s) {
-  s = String(s).trim();
+  s = String(s).replace(/\s+/g, " ").trim();
   if (NSET.has(s)) return s;
+  s = s.replace(/^(LV)?\d{4,}\s*[-–:]?\s*/i, "").replace(/\s*[(\[]\s*(LV)?\d{4,}\s*[)\]]$/i, "").replace(/\s*[-–:]\s*(LV)?\d{4,}$/i, "").trim();
+  if (NLOW.has(s.toLocaleLowerCase("lv"))) return NLOW.get(s.toLocaleLowerCase("lv"));
   if (s === "Varakļānu novads") return "VARAKLANI";
-  const m = s.match(/^(.+?)(as|es|s)? (valsts)?pilsēta$/);
-  if (m) { const g = { "Rīgas": "Rīga", "Daugavpils": "Daugavpils", "Jelgavas": "Jelgava", "Jūrmalas": "Jūrmala", "Liepājas": "Liepāja", "Rēzeknes": "Rēzekne", "Ventspils": "Ventspils" }[s.replace(/ (valsts)?pilsēta$/, "")]; if (g) return g; }
+  const m = s.match(/^(.+?)(as|es|s)? (valsts)?pilsēta$/i);
+  if (m) { const g = { "rīgas": "Rīga", "daugavpils": "Daugavpils", "jelgavas": "Jelgava", "jūrmalas": "Jūrmala", "liepājas": "Liepāja", "rēzeknes": "Rēzekne", "ventspils": "Ventspils" }[s.replace(/ (valsts)?pilsēta$/i, "").toLocaleLowerCase("lv")]; if (g) return g; }
   return null;
 }
 async function readBoundaryZip(file) {
