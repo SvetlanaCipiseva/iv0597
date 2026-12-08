@@ -361,7 +361,7 @@ async function doDownload(kind) {
       try { blob = await makePDF(); } catch (e) { S.pdf = prev.pdf; S.pdfAt = prev.at; throw e; }
       name = fileBase() + ".pdf";
       let st; try { st = await saveFile(name, blob); } catch (e) { S.pdf = prev.pdf; S.pdfAt = prev.at; save(); throw e; }
-      save(); dlMsg(`PDF saglabāts (${name}). Nosūtiet to uz svetlana.cipiseva@gmail.com.`, "ok");
+      save(); dlMsg(`PDF saglabāts (${name}). Nosūtiet to pasniedzējai uz e-pastu, kas paziņots nodarbībā.`, "ok");
     } else if (kind === "docx") { dlMsg("Veidoju DOCX…"); blob = await makeDOCX(); name = fileBase() + ".docx"; await saveFile(name, blob); dlMsg(`DOCX saglabāts (${name}).`, "ok"); }
     else { dlMsg("Veidoju Excel failu…"); blob = await makeXLSX(workbookSheets()); name = fileBase() + "_dati.xlsx"; await saveFile(name, blob); dlMsg(`Excel fails saglabāts (${name}).`, "ok"); }
   } catch (e) {
