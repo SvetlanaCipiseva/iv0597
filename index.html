@@ -73,7 +73,7 @@ a{color:var(--co)}
   </nav></div>
 </header>
 <div class="pubnote" id="pubnote" hidden><div class="wrap" id="pubnote-t"></div></div>
-<div class="chg" id="chg" hidden><div class="wrap"><span id="chg-t"></span><button class="btn small" id="chg-y">Mainīt un dzēst šīs atbildes</button><button class="btn small ghost" id="chg-n">Atcelt</button></div></div>
+<div class="chg" id="chg" hidden><div class="wrap"><span id="chg-t"></span><button class="btn small" id="chg-y">Mainīt un dzēst šīs atbildes</button> <button class="btn small ghost" id="chg-n">Atcelt</button></div></div>
 
 <style>
 .view{padding-block:24px 56px}
@@ -165,7 +165,13 @@ p.th{background:var(--bg);border-left:4px solid var(--co);border-radius:0 6px 6p
       <div class="task">
         <h3>Kas jāiesniedz</h3>
         <p><b>Atskaites PDF fails</b>, ko lietotne izveido cilnē „Atskaite”. Nosūtiet to pasniedzējai uz <b>svetlana.cipiseva@gmail.com</b>. Sev varat saglabāt to pašu atskaiti Word (DOCX) formātā un Excel failu ar visiem datiem.</p>
-        <p class="note">Darbs saglabājas tikai šajā pārlūkā un šajā datorā. Ja maināt datoru vai notīrāt pārlūka datus, iesāktais darbs nebūs redzams – tāpēc atskaiti lejupielādējiet uzreiz pēc darba beigām.</p>
+        <p class="note">Darbs saglabājas tikai šajā pārlūkā un šajā datorā. Ja maināt datoru, notīrāt pārlūka datus vai dators tos dzēš pēc restartēšanas, iesāktais darbs nebūs redzams – tāpēc atskaiti lejupielādējiet uzreiz pēc darba beigām vai saglabājiet darbu failā (zemāk).</p>
+      </div>
+      <div class="task">
+        <h3>Darba saglabāšana</h3>
+        <p>Ja nepaspējat pabeigt nodarbībā vai vēlaties turpināt citā datorā, saglabājiet darbu failā un vēlāk ielādējiet to. Fails satur visas jūsu atbildes, augšupielādētos datus un robežas.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" data-progsave="1">Saglabāt darbu (.json)</button><label class="btn ghost" style="cursor:pointer">Ielādēt saglabāto darbu<input type="file" accept=".json,application/json" data-progload="1" hidden></label></div>
+        <div class="msg prog-msg"></div>
       </div>
     </div>
     <div>
@@ -191,6 +197,23 @@ p.th{background:var(--bg);border-left:4px solid var(--co);border-radius:0 6px 6p
         <div class="scroll"><table id="prog"></table></div>
       </div>
     </div>
+  </div>
+  <div class="task">
+    <h3>Kas notiek „zem pārsega”</h3>
+    <p>Lietotne automatizē soļus, ko ģeogrāfiskās informācijas sistēmā (piemēram, QGIS) vai Excel analītiķis veic manuāli. Viss darbojas jūsu pārlūkā (JavaScript): dati netiek sūtīti uz serveri, kartes zīmē HTML Canvas, atskaiti veido PDF un DOCX bibliotēkas.</p>
+    <div class="scroll"><table class="stack">
+      <tr><th>Solis</th><th class="l">Ko dara lietotne</th><th class="l">Kā to dara manuāli (QGIS / Excel)</th></tr>
+      <tr><td>2.1–2.3 Statistika</td><td class="l">Nolasa CSV no CSP datubāzes (PxWeb), pārbauda tabulu, gadus, teritorijas un kodējumu, savieno datus ar teritorijām pēc nosaukuma.</td><td class="l">CSV importēšana ar pareizu kodējumu, datu tīrīšana, „Join attributes by field value”.</td></tr>
+      <tr><td>2.4–2.11 Ekonomiskie rādītāji</td><td class="l">Dati iepriekš iegūti no CSP datubāzes ar API un pārrēķināti uz 1000 iedzīvotājiem.</td><td class="l">Tabulu lejupielāde un „Field calculator” / Excel formulas.</td></tr>
+      <tr><td>3. Ģeodati</td><td class="l">OpenStreetMap objekti (veikali, skolas, bērnudārzi, ārstniecības iestādes, pieturas) un dzīvojamās ēkas. Katrai ēkai aprēķināts attālums līdz tuvākajam objektam un vidējais teritorijā. Aprēķinu 2024. gadā veica uzdevuma autore ar skriptiem.</td><td class="l">OSM datu ieguve (QuickOSM / Overpass), „Distance to nearest hub”, „Join attributes by location (summary)”.</td></tr>
+      <tr><td>4.1 Robežas</td><td class="l">Nolasa shapefile (SHP, DBF; koordinātu sistēma LKS-92), atlasa valstspilsētas un novadus, apvieno 592 pagastus un pilsētas 42 teritorijās, vienkāršo kontūras.</td><td class="l">„Add vector layer”, „Select by attribute”, „Dissolve”, „Simplify”.</td></tr>
+      <tr><td>4.2 Karstuma kartes</td><td class="l">Horopleta: katru teritoriju iekrāso pēc vērtības nepārtrauktā krāsu skalā no minimuma līdz maksimumam.</td><td class="l">Slāņa stils „Graduated”, krāsu skala, leģenda, karšu izkārtojums.</td></tr>
+      <tr><td>4.3 Blīvuma kartes</td><td class="l">Objektu skaits, dalīts ar platību (km²) vai iedzīvotāju skaitu.</td><td class="l">„Count points in polygon”, „Field calculator” ar $area.</td></tr>
+      <tr><td>4.4 Stiprās un vājās puses</td><td class="l">Sakārto 42 teritorijas pēc katra rādītāja (ņemot vērā virzienu) un sadala trešdaļās.</td><td class="l">Kārtošana un rangi Excel (RANK).</td></tr>
+      <tr><td>Analīze</td><td class="l">Min–max normalizācija un standartizācija, svērtais vidējais (saliktais indekss), jutīguma pārbaude, izslēdzot pa vienam rādītājam.</td><td class="l">Excel formulas vai „Field calculator” katram rādītājam un variantam.</td></tr>
+      <tr><td>Prognoze</td><td class="l">Iedzīvotāju skaita projekcija ar nemainīgu likmi, metodes pārbaude uz 2016–2020 datiem, rīcībpolitikas mērķa aprēķins.</td><td class="l">Excel tabulas un grafiki.</td></tr>
+    </table></div>
+    <p class="note">Programmēt nevajag, bet domāt gan: kurus datus ņemt, vai tie ir ticami, kurus rādītājus uzskatīt par svarīgiem un kā interpretēt rezultātu – to izlemj analītiķis, nevis rīks.</p>
   </div>
   <div class="next"><button class="btn fill" data-next="dati">Tālāk: Dati (2.) →</button></div>
 </section>
@@ -274,7 +297,7 @@ p.th{background:var(--bg);border-left:4px solid var(--co);border-radius:0 6px 6p
     <h3>Kas ir scenāriju matrica 2×2</h3>
     <p><b>Kas tā ir.</b> Scenāriju matrica ir stratēģiskās plānošanas metode, kurā nākotni apraksta ar diviem galvenajiem nenoteiktības faktoriem. Katram faktoram ir divi poli: labvēlīgais (A) un nelabvēlīgais (B). Abus faktorus novieto uz divām asīm, un iegūst četrus kvadrantus – četrus atšķirīgus, bet loģiskus nākotnes scenārijus: AA, AB, BA un BB.</p>
     <p><b>Kāpēc to izmanto.</b> Nākotni nevar precīzi paredzēt. Viena prognoze rada maldīgu pārliecību; četri scenāriji parāda iespējamo diapazonu – no labākā līdz sliktākajam. Pašvaldība var plānot rīcību, kas der vairākos scenārijos, un sagatavoties arī nelabvēlīgajam.</p>
-    <p><b>Kā to rēķina.</b> Katram kvadrantam jūs pieņemat divas likmes gadā uz 1000 iedzīvotājiem: dabisko pieaugumu un migrācijas saldo. To summa r (uz vienu iedzīvotāju) nosaka iedzīvotāju skaita izmaiņas katru gadu: <span class="formula">P<sub>t</sub> = P<sub>2026</sub> · (1 + r)<sup>t − 2026</sup></span>. Piemēram, ja dabiskais pieaugums ir −8 ‰ un migrācija −2 ‰, tad r = −0,010, un iedzīvotāju skaits ik gadu samazinās par 1 %.</p>
+    <p><b>Kā to rēķina.</b> Katram kvadrantam jūs pieņemat divas likmes gadā uz 1000 iedzīvotājiem: dabisko pieaugumu un migrācijas saldo. To summa r (uz vienu iedzīvotāju) nosaka iedzīvotāju skaita izmaiņas katru gadu: <span class="formula">P<sub>t</sub> = P<sub>2026</sub> · (1 + r)<sup>(t − 2026)</sup></span>. Piemēram, ja dabiskais pieaugums ir −8 ‰ un migrācija −2 ‰, tad r = −0,010, un iedzīvotāju skaits ik gadu samazinās par 1 %.</p>
   </div>
   <div class="task" id="b1"></div>
   <div class="task" id="b2"></div>
@@ -300,18 +323,22 @@ p.th{background:var(--bg);border-left:4px solid var(--co);border-radius:0 6px 6p
           <li>Izlasiet atskaiti zemāk un atzīmējiet piekrišanu.</li>
           <li><b>Lejupielādējiet PDF – tas ir obligāti</b> – un nosūtiet to pasniedzējai.</li>
           <li>Sev lejupielādējiet DOCX (rediģējams) un, ja vēlaties, Excel failu ar visiem datiem.</li>
+          <li>Gala prezentācijai (StoryMap) lejupielādējiet attēlus (ZIP) un izmantojiet tekstu no atskaites sadaļas „Gala prezentācijai (StoryMap)”: tēma, rezultāti, dati, metodes un praktiskais pielietojums. Tikai attēli bez paskaidrojuma nepietiek.</li>
         </ol>
         <div class="opts" style="margin:10px 0"><label><input type="checkbox" id="agree"> Esmu izlasījis(-usi) atskaiti un piekrītu secinājumiem</label></div>
         <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">
           <button class="btn fill" id="dl-pdf">Lejupielādēt PDF</button>
           <button class="btn" id="dl-docx">Lejupielādēt DOCX</button>
           <button class="btn" id="dl-xlsx">Lejupielādēt Excel</button>
+          <button class="btn" data-imgzip="1">Lejupielādēt attēlus (ZIP)</button>
         </div>
         <div id="dl-msg" class="msg"></div>
         <div class="panel">
           <p style="margin:0"><b>PDF failu nosūtiet uz svetlana.cipiseva@gmail.com</b></p>
           <p class="note" style="margin:4px 0 0">Vēstules tēmā: „IV0597 praktiskais darbs – Uzvārds Vārds”. Darbs tiek ieskaitīts pēc nosūtītā PDF faila: tajā uzskaitītie uzdevumi un punkti ir jūsu vērtējums. PDF tekstu mainīt nevar; savus secinājumus varat pievienot DOCX failā.</p>
         </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px"><button class="btn small" data-progsave="1">Saglabāt darbu (.json)</button><label class="btn small ghost" style="cursor:pointer">Ielādēt saglabāto darbu<input type="file" accept=".json,application/json" data-progload="1" hidden></label></div>
+        <div class="msg prog-msg"></div>
       </div>
     </div>
     <div>

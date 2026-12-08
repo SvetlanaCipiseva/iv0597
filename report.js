@@ -139,6 +139,14 @@ function buildReport(im) {
     Pp((S.f1 && S.f2 ? `Scenāriju matricā izmantoti faktori „${fa.n.toLowerCase()}” un „${fb.n.toLowerCase()}”. ` : "") + `Līdz 2035. gadam iedzīvotāju skaits labvēlīgākajā scenārijā (AA) būtu ${f0(X.sc[0].p35)} (${sg(X.sc[0].pct)} %), nelabvēlīgākajā (BB) – ${f0(X.sc[3].p35)} (${sg(X.sc[3].pct)} %).` + (summ.s ? ` Visticamākais, pēc studenta domām, ir ${summ.s.q} scenārijs.` : ""));
   }
   if (!summ.me && !summ.X) Pp("Kopsavilkums būs pieejams, kad 2. solī būs ielādēti dati.");
+  H2("7. Gala prezentācijai (StoryMap)");
+  Note("Šo sadaļu var izmantot StoryMap sadaļā par vieslektoru praktiskajiem darbiem. Attēlus lejupielādējiet ar pogu „Lejupielādēt attēlus (ZIP)”. DOCX failā tekstu var rediģēt un papildināt ar saviem secinājumiem.");
+  Pp("Reģionu attīstības virzieni, iespējamie scenāriji un teritoriālās attīstības potenciāls – " + t + ".", "Praktiskā darba tēma. ");
+  const nHm = HM.filter(h => (S.hm[h.k] || {}).drawn).length, nDm = DM.filter(d => { const st = S.dm[d.k] || {}; return st.o === d.o && st.u === d.u; }).length;
+  Pp(`${nHm} karstuma kartes ar sociālekonomiskajiem rādītājiem, ${nDm} pakalpojumu objektu blīvuma kartes, teritorijas stipro un vājo pušu novērtējums pēc 12 rādītājiem` + (summ.me ? `, saliktais attīstības potenciāla indekss (${t}: ${summ.me.rk}. vieta no ${summ.K})` : "") + (summ.X ? `, četri iedzīvotāju skaita scenāriji līdz 2035. gadam (no ${sg(Math.min(...summ.X.sc.map(s => s.pct)))} % līdz ${sg(Math.max(...summ.X.sc.map(s => s.pct)))} %) un to pārbaude uz 2016–2020 datiem` : "") + ".", "Iegūtie rezultāti. ");
+  Pp("Oficiālās statistikas portāla (CSP) datubāzes tabulas IRS031, DVA021, RIG110, EKA140, IKR060, UZS041, BUE021, IRD031, IRD021 un IRD062; teritoriālo vienību robežas no data.gov.lv (shapefile, LKS-92); pakalpojumu pieejamības ģeodati no OpenStreetMap (2024).", "Izmantotie dati. ");
+  Pp("Datu atlase un lejupielāde no statistikas datubāzes; telpisko datu sasaiste ar statistiku pēc teritorijas nosaukuma; horopletu (karstuma) un blīvuma karšu veidošana; rādītāju normalizācija (min–max un standartizācija), svēršana un saliktā indeksa aprēķins ar jutīguma pārbaudi; scenāriju matrica 2×2, iedzīvotāju skaita projekcija ar nemainīgu likmi un metodes pārbaude uz pagātnes datiem (backtesting); rīcībpolitikas mērķa aprēķins.", "Apgūtās metodes. ");
+  Pp("Šādu analīzi pašvaldība var izmantot attīstības programmas un teritorijas plānojuma sagatavošanā: lai salīdzinātu savu teritoriju ar citām, noteiktu stiprās un vājās puses, izvēlētos prioritātes, novērtētu iedzīvotāju skaita izmaiņu diapazonu un plānotu pakalpojumu (skolu, bērnudārzu, veselības aprūpes) tīklu atbilstoši iespējamajiem scenārijiem.", "Praktiskais pielietojums. ");
   Note(S.agree ? `Students ir izlasījis atskaiti un piekrīt secinājumiem.` : `Students nav apstiprinājis atskaiti.`);
   return B;
 }
@@ -342,6 +350,8 @@ function workbookSheets() {
 /* ================= pogas ================= */
 function dlMsg(s, cls) { const m = $("dl-msg"); m.className = "msg " + (cls || ""); m.textContent = s; }
 async function doDownload(kind) {
+  const miss = [!(S.who || "").trim() ? "ierakstiet vārdu un uzvārdu" : "", !S.ter ? "izvēlieties teritoriju" : ""].filter(Boolean);
+  if (miss.length) { dlMsg("Lai saglabātu atskaiti, " + miss.join(" un ") + " (cilnē „Sākums” vai šeit augšā).", "bad"); return; }
   const btn = $("dl-" + kind); btn.disabled = true;
   try {
     let blob, name;
@@ -364,3 +374,58 @@ $("dl-docx").addEventListener("click", () => doDownload("docx"));
 $("dl-xlsx").addEventListener("click", () => doDownload("xlsx"));
 $("agree").addEventListener("change", e => { S.agree = e.target.checked; save(); renderTop(); renderR(); });
 if (S.tab === "r") renderR();
+
+/* ================= darba saglabāšana un ielāde ================= */
+function progMsg(t, cls) { document.querySelectorAll(".prog-msg").forEach(e => { e.className = "msg prog-msg " + (cls || ""); e.innerHTML = t; }); }
+async function exportProgress() {
+  let geo = null; try { if (S.geo && S.geo.status === "ok") geo = JSON.parse(localStorage.getItem(GKEY) || "null"); } catch (e) {}
+  const data = { app: "IV0597", v: 4, at: nowStr(), S, geo };
+  const name = fileBase() + "_progress.json";
+  try { await saveFile(name, new Blob([JSON.stringify(data)], { type: "application/json" })); progMsg(`✓ Darbs saglabāts failā ${esc(name)}. Lai turpinātu citā datorā, atveriet lietotni un nospiediet „Ielādēt saglabāto darbu”.`, "ok"); }
+  catch (e) { progMsg("Failu saglabāt neizdevās.", "bad"); }
+}
+let IMP = null;
+function applyImport() {
+  if (!IMP) return; const d = IMP; IMP = null;
+  S = Object.assign(DEF(), d.S);
+  if (d.geo && d.geo.t) { try { localStorage.setItem(GKEY, JSON.stringify(d.geo)); } catch (e) {} GM = prepGeo(d.geo); }
+  else loadGeo();
+  Object.keys(TMP).forEach(k => delete TMP[k]);
+  TMP.a1 = S.q.a1 ? Object.assign({}, S.q.a1.a) : Object.assign({}, S.dir);
+  save(); progMsg(`✓ Ielādēts darbs no ${esc(d.at || "faila")}${d.S.who ? " (" + esc(d.S.who) + ")" : ""}.`, "ok"); show(S.tab || "sakums");
+  renderTop();
+}
+async function importProgress(file) {
+  if (!file) return;
+  let d; try { d = JSON.parse(await file.text()); } catch (e) { d = null; }
+  if (!d || d.app !== "IV0597" || !d.S || typeof d.S !== "object") { progMsg("Šis fails nav šīs lietotnes saglabātais darbs (vajag failu …_progress.json).", "bad"); return; }
+  IMP = d;
+  const has = S.ter || Object.keys(S.q).length || Object.keys(S.up).length;
+  if (!has) return applyImport();
+  progMsg(`Ielādējot failu, pašreizējais darbs šajā pārlūkā tiks aizstāts. <button class="btn small fill" data-impy="1">Jā, ielādēt</button> <button class="btn small ghost" data-impn="1">Atcelt</button>`, "warn");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.progsave) exportProgress();
+  if (b.dataset.impy) applyImport();
+  if (b.dataset.impn) { IMP = null; progMsg("Ielāde atcelta."); }
+  if (b.dataset.imgzip) downloadImages(b);
+});
+document.addEventListener("change", e => { if (e.target.dataset && e.target.dataset.progload) { importProgress(e.target.files[0]); e.target.value = ""; } });
+
+/* ================= attēli StoryMap prezentācijai ================= */
+async function downloadImages(btn) {
+  if (!S.ter) { dlMsg("Vispirms izvēlieties teritoriju.", "bad"); return; }
+  btn.disabled = true; dlMsg("Gatavoju attēlus…");
+  try {
+    const im = reportImages(), z = new JSZip(), add = async (c, n) => { if (c) z.file(n + ".png", await toBlob(c, "image/png")); };
+    await add(im.outline, "4_1_robezas");
+    const ho = hmOrder(); for (let i = 0; i < ho.length; i++) await add(im.hm[ho[i].k], `4_2_${String(i + 1).padStart(2, "0")}_${ascii(ho[i].head)}`);
+    const dmo = dmOrder(); for (let i = 0; i < dmo.length; i++) await add(im.dm[dmo[i].k], `4_3_${i + 1}_${ascii(dmo[i].head)}_${dmo[i].u === "km2" ? "uz_km2" : "uz_1000"}`);
+    await add(im.gd, "3_attalums_lidz_veikalam"); await add(im.rank, "A_attistibas_potenciala_indekss"); await add(im.hist, "B1_iedzivotaju_skaits"); await add(im.scen, "B3_scenariji_2035"); await add(im.bt, "B4_metodes_parbaude");
+    const n = Object.keys(z.files).length; if (!n) { dlMsg("Vēl nav neviena attēla – vispirms izpildiet uzdevumus.", "bad"); return; }
+    const name = fileBase() + "_atteli.zip"; await saveFile(name, await z.generateAsync({ type: "blob" }));
+    dlMsg(`✓ ${n} attēli saglabāti (${name}). Tos var ievietot StoryMap kopā ar tekstu no atskaites sadaļas „Gala prezentācijai (StoryMap)”.`, "ok");
+  } catch (e) { console.error(e); dlMsg("Attēlus saglabāt neizdevās.", "bad"); }
+  finally { btn.disabled = false; }
+}
