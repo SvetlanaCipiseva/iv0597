@@ -387,7 +387,7 @@ async function exportProgress() {
 let IMP = null;
 function applyImport() {
   if (!IMP) return; const d = IMP; IMP = null;
-  S = Object.assign(DEF(), d.S);
+  S = sanitizeState(d.S);
   if (d.geo && d.geo.t) { try { localStorage.setItem(GKEY, JSON.stringify(d.geo)); } catch (e) {} GM = prepGeo(d.geo); }
   else loadGeo();
   Object.keys(TMP).forEach(k => delete TMP[k]);

@@ -1108,6 +1108,33 @@ document.addEventListener("click", e => {
 let rsz = 0; const ro = new ResizeObserver(() => { clearTimeout(rsz); rsz = setTimeout(() => renderView(S.tab), 150); }); ro.observe(document.querySelector("main"));
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => renderView(S.tab));
 
+/* ================= stāvokļa pārbaude (bojāts vai svešs saglabātais darbs) ================= */
+function sanitizeState(x) {
+  const d = DEF(), o = Object.assign(d, x && typeof x === "object" ? x : {});
+  const str = v => typeof v === "string" ? v.slice(0, 300) : "", obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+  const inSet = (v, arr, def) => arr.includes(v) ? v : def;
+  o.seed = Number.isFinite(o.seed) ? o.seed : d.seed;
+  o.who = str(o.who); o.ter = inSet(o.ter, NAMES, ""); o.tab = inSet(o.tab, ["sakums", "dati", "geo", "kartes", "a", "b", "r"], "sakums");
+  o.meth = inSet(o.meth, ["mm", "z"], "mm"); o.f1 = inSet(o.f1, FACT.map(f => f.k), ""); o.f2 = inSet(o.f2, FACT.map(f => f.k), "");
+  o.gdMap = inSet(o.gdMap, DIST.map(x => x.k), "d_veik"); o.a2 = inSet(o.a2, IND.map(i => i.k), ""); o.mer = inSet(o.mer, MEAS, "");
+  o.likely = inSet(String(o.likely), ["0", "1", "2", "3"], ""); o.b5x = str(o.b5x).slice(0, 20); o.agree = !!o.agree; o.pdf = !!o.pdf;
+  ["up", "col", "hm", "dm", "q", "dir", "w", "open"].forEach(k => { o[k] = obj(o[k]); });
+  Object.keys(o.up).forEach(k => { const u = o.up[k]; if (!DSK.includes(k) || !u || !["ok", "fb"].includes(u.status) || !u.vals || typeof u.vals !== "object") delete o.up[k]; });
+  Object.keys(o.col).forEach(k => { if (!COLK[k]) delete o.col[k]; else o.col[k] = str(o.col[k]) || "–"; });
+  Object.keys(o.hm).forEach(k => { const h = obj(o.hm[k]); if (!HM.some(t => t.k === k)) return delete o.hm[k]; o.hm[k] = { m: typeof h.m === "string" && /^(irs|dva|rig|ex):[a-z_]+$/.test(h.m) ? h.m : "", y: str(h.y).slice(0, 12), drawn: !!h.drawn }; });
+  Object.keys(o.dm).forEach(k => { const h = obj(o.dm[k]); if (!DM.some(t => t.k === k)) return delete o.dm[k]; o.dm[k] = { o: OBJ[h.o] ? h.o : "", u: UNITS[h.u] ? h.u : "" }; });
+  Object.keys(o.w).forEach(k => { const v = +o.w[k]; if (!INDK[k] || !(v >= 0 && v <= 3)) delete o.w[k]; else o.w[k] = Math.round(v); });
+  Object.keys(o.dir).forEach(k => { if (!COLK[k] || ![1, -1].includes(o.dir[k])) delete o.dir[k]; });
+  Object.keys(o.q).forEach(k => { const q = o.q[k]; if (!q || typeof q !== "object" || ("x" in q && !Array.isArray(q.x)) || (Array.isArray(q.x) && !q.x.every(v => typeof v === "string" || (v && typeof v === "object" && typeof v.v === "string" && typeof v.l === "string")))) delete o.q[k]; });
+  if (o.q.sw && (!o.q.sw.a || typeof o.q.sw.a !== "object" || !Number.isFinite(o.q.sw.n))) delete o.q.sw;
+  if (o.q.a1 && (!o.q.a1.a || typeof o.q.a1.a !== "object" || !Number.isFinite(o.q.a1.n))) delete o.q.a1;
+  if (o.geo && !(typeof o.geo === "object" && ["ok", "fb"].includes(o.geo.status))) o.geo = null;
+  if (!Array.isArray(o.sc) || o.sc.length !== 4 || !o.sc.every(s => s && Number.isFinite(s.nat) && Number.isFinite(s.mig)) || !Array.isArray(o.scI) || o.scI.length !== 4 || o.scT !== o.ter) { o.sc = null; o.scI = null; o.scT = ""; }
+  else o.sc.forEach(s => { s.n = str(s.n).slice(0, 80); });
+  return o;
+}
+S = sanitizeState(S);
+
 /* starts */
 loadGeo(); ensureSc();
 if (S.q.a1) Object.assign(S.dir, S.q.a1.a);
