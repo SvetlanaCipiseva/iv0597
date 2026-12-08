@@ -45,7 +45,7 @@ const DS = {
       ["Izvēlieties parametrus kā attēlā:<ol><li><b>Laika periods:</b> 2023, 2024 un 2025 (vairākus gadus atlasa, turot nospiestu Ctrl, Mac datorā Cmd).</li><li><b>Rādītāji:</b> nospiežot „Atlasīt visu”, izvēlieties visus pieejamos rādītājus: Iedzīvotāju skaits gada sākumā; Gada vidējais iedzīvotāju skaits; Iedzīvotāju dabiskais pieaugums; Migrācijas saldo; Iedzīvotāju skaita izmaiņas – pavisam.</li><li><b>Teritoriālā vienība:</b> izvēlieties kategoriju „Valstspilsētas un novadi” un sarakstā atzīmējiet visas vienības („Atlasīt visu”). Izņemiet Latviju (Ctrl + klikšķis uz „LV Latvija”). Jābūt atlasītiem 47 no 48.</li><li>Pēc visu vērtību atlases nospiediet pogu <b>„Turpināt”</b>.</li></ol>", "irs031_1_atlase.jpg"],
       ["Pārveidojiet kolonnu struktūru, lai novadi un gadi būtu rindās, bet rādītāji – kolonnās: <b>„Pagriezt manuāli”</b> → rindās „Teritoriālā vienība” un „Laika periods”, kolonnās „Rādītāji” → „Saglabāt”.", "irs031_2_pagriezt.jpg"],
       ["Izveidojiet saiti uz CSV failu, kurā tiks saglabāti visi jūsu izvēlētie parametri: kreisajā izvēlnē <b>„Saglabāt saiti”</b> → „Manā rezultātā laika periodu nemainīt” → formāts <b>„CSV (komati) ar kolonu virsrakstiem”</b> → „Saglabāt rezultātu”.", "irs031_3_saglabat.jpg"],
-      ["Nokopējiet izveidoto saiti (poga „Kopēt”), piemēram, https://data.stat.gov.lv/sq/31194. Katru reizi tiek izveidota jauna unikāla saite, jo tā ir dinamisks vaicājuma (query) URL, ko ģenerē pēc lietotāja izvēlētajiem parametriem. Ielīmējiet saiti zemāk laukā „Saglabātā saite”.", "irs031_4_saite.jpg"],
+      ["Nokopējiet izveidoto saiti (poga „Kopēt”), piemēram, https://data.stat.gov.lv/sq/31197 (jūsu skaitlis būs cits). Katru reizi tiek izveidota jauna unikāla saite, jo tā ir dinamisks vaicājuma (query) URL, ko ģenerē pēc lietotāja izvēlētajiem parametriem. Ielīmējiet saiti zemāk laukā „Saglabātā saite”.", "irs031_4_saite.jpg"],
       ["<b>Lejupielādējiet CSV failu:</b> ielīmējiet saiti pārlūka adreses joslā un nospiediet Enter – lejupielādēsies fails. Iepazīstieties ar tā saturu un augšupielādējiet to zemāk.", null],
     ] },
   dva: { code: "DVA021", nr: "2.2", t: "Aizņemtās darbvietas", sum: true, yrs: [2023, 2024, 2025], n: 44,
@@ -577,7 +577,7 @@ const HM = [
   { k: "h11", m: "ex:slod", y: "2026", head: "Demogrāfiskā slodze", q: "Kurā teritorijā 2026. gada sākumā demogrāfiskās slodzes līmenis bija visaugstākais?", opts: ["Valkas novads", "Ventspils", "Rīga", "Rēzeknes novads"], ans: "Valkas novads",
     th: "Demogrāfiskā slodze aug līdz ar sabiedrības novecošanu. Augsta tā var būt gan teritorijās ar daudz pensionāriem, gan ar daudz bērniem – tāpēc vienmēr skatieties, no kā slodze sastāv. Augsta slodze nozīmē lielākas izmaksas sociālajai aprūpei un izglītībai uz vienu strādājošo." },
   { k: "h12", m: "ex:blv", y: "2026", head: "Iedzīvotāju izvietojums", q: "Kurā no šīm teritorijām 2026. gada sākumā iedzīvotāju blīvums bija vismazākais?", opts: ["Ventspils novads", "Ogres novads", "Salaspils novads", "Rīga"], ans: "Ventspils novads",
-    th: "Latvija ir reti apdzīvota: lielākajā daļā novadu ir mazāk par 20 cilvēkiem uz km², bet valstspilsētās – simtiem vai tūkstošiem. Valstspilsēta un tās apkārtējais novads (piemēram, Ventspils un Ventspils novads) bieži ir pretēji pols. Zems blīvums sadārdzina pakalpojumu nodrošināšanu." },
+    th: "Latvija ir reti apdzīvota: lielākajā daļā novadu ir mazāk par 20 cilvēkiem uz km², bet valstspilsētās – simtiem vai tūkstošiem. Valstspilsēta un tās apkārtējais novads (piemēram, Ventspils un Ventspils novads) bieži atrodas pretējos polos. Zems blīvums sadārdzina pakalpojumu nodrošināšanu." },
 ];
 /* ================= 4.3 blīvuma kartes ================= */
 const DM = [
@@ -735,7 +735,7 @@ function renderDati() {
       st += `<div class="msg ok">✓ Fails pieņemts: ${esc(u.file)}, ${u.nrows} datu rindas, ${esc(u.at)}.</div>` + (u.warns || []).map(w => `<div class="msg warn">${esc(w)}</div>`).join("");
       st += `<div class="scroll panel"><table><tr>${u.head.map(h => `<th class="l">${esc(h)}</th>`).join("")}</tr>${u.prev.map(r => `<tr>${r.map((c, i) => `<td${i ? "" : ' class="l" style="white-space:nowrap"'}>${esc(c)}</td>`).join("")}</tr>`).join("")}</table><p class="note">Pirmie 10 ieraksti no ${u.nrows}.</p></div>`;
     } else if (u && u.status === "fb") st += `<div class="msg warn">Dati pievienoti automātiski (${esc(u.at)}). Uzdevums netiek ieskaitīts („–”), bet darbu varat turpināt. Ja vēlāk augšupielādēsiet pareizu failu, punkti tiks piešķirti.</div>`;
-    const linkMsg = u && u.link && !/^https:\/\/data\.stat\.gov\.lv\/sq\/\d+\/?$/.test(u.link) ? `<div class="msg warn">Saitei jāizskatās šādi: https://data.stat.gov.lv/sq/31194</div>` : "";
+    const linkMsg = u && u.link && !/^https:\/\/data\.stat\.gov\.lv\/sq\/\d+\/?$/.test(u.link) ? `<div class="msg warn">Saitei jāizskatās šādi: https://data.stat.gov.lv/sq/ un skaitlis, piemēram, https://data.stat.gov.lv/sq/31197</div>` : "";
     return `<div class="task"><h3>${d.nr}. ${d.t} (${d.code}) ${ptLab(d.nr)}</h3>
       <p><b>Kāpēc šie dati?</b> ${d.why}</p>
       ${stepsHTML(k, d.steps)}
@@ -830,7 +830,7 @@ function renderKartes() {
       <p class="note">Izvēlieties rādītāju un gadu, kas vajadzīgi, lai uz jautājumu atbildētu (1 punkts par pareizi izvēlētu karti, 1 – par atbildi).</p>
       ${need ? `<p class="msg warn">${need}</p>` : `<div class="row"><div><label for="hm-m-${k}">Rādītājs</label><select class="in" id="hm-m-${k}" data-hmm="${k}"><option value="">— izvēlieties —</option>${ms.map(x => `<option value="${x.id}"${st.m === x.id ? " selected" : ""}>${esc(x.l)}</option>`).join("")}</select></div>
       <div><label for="hm-y-${k}">Gads</label><select class="in" id="hm-y-${k}" data-hmy="${k}"><option value="">—</option>${yrs.map(y => `<option${st.y === y ? " selected" : ""}>${y}</option>`).join("")}</select></div></div>
-      ${st.m && st.y ? (ok ? `<p class="msg ok">✓ Izvēlēta jautājumam atbilstošā karte.</p>` : `<p class="msg warn">Šī karte neatbild uz jautājumu. Pārlasiet jautājumu: kurš rādītājs un kurš gads tajā minēts?</p>`) : ""}
+      ${st.m && st.y ? (ok ? `<p class="msg ok">✓ Izvēlēta jautājumam atbilstošā karte.</p>` : `<p class="msg warn">Šī karte neatbilst jautājumam. Varat to apskatīt, bet punkts par karti tiek piešķirts tikai par jautājumā minēto rādītāju un gadu.</p>`) : ""}
       <div class="fig" id="hm-f-${k}"></div>
       ${qBlock(k, esc(t.q), shuffle(t.opts, "opt" + k), a => ({ ok: a === t.ans, r: t.ans, rl: t.ans }))}`}</div>`;
   }).join("");
@@ -845,7 +845,7 @@ function renderKartes() {
       <p><b>Jautājums:</b> ${esc(t.q)}</p>
       ${!geoReady() ? `<p class="msg warn">Vispirms 4.1 uzdevumā ielādējiet reģionu robežas.</p>` : `<div class="row"><div><label for="dm-o-${k}">Objekts</label><select class="in" id="dm-o-${k}" data-dmo="${k}"><option value="">— izvēlieties —</option>${objOpts.replace(`value="${st.o}"`, `value="${st.o}" selected`)}</select></div>
       <div><label for="dm-u-${k}">Mērvienība</label><select class="in" id="dm-u-${k}" data-dmu="${k}"><option value="">—</option>${Object.entries(UNITS).map(([u, l]) => `<option value="${u}"${st.u === u ? " selected" : ""}>${l}</option>`).join("")}</select></div></div>
-      ${st.o && st.u && !ok ? `<p class="msg warn">Šī karte neatbild uz jautājumu.</p>` : ""}
+      ${st.o && st.u && !ok ? `<p class="msg warn">Šī karte neatbilst jautājumam (to var apskatīt, bet atbildei vajag jautājumā minēto objektu un mērvienību).</p>` : ""}
       <div class="fig" id="dm-f-${k}"></div>
       ${qBlock(k, esc(t.q), shuffle(O.opts, "opt" + k), a => { const O2 = dmOptions(t); return { ok: O2.ans.includes(a), r: O2.ans[0], rs: O2.ans, rl: O2.ans.join(" / ") }; })}`}</div>`;
   }).join("");
