@@ -52,10 +52,9 @@ test("tumšais režīms: visas cilnes un kartes zīmējas bez kļūdām", { time
   assert.equal(await p.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches), true);
   await p.selectOption("#ter", "Cēsu novads");
   await useFallback(p);
-  await p.selectOption("#gd-sel", "d_skola").catch(() => {});
   for (const v of ["sakums", "dati", "geo", "kartes", "a", "b", "r"]) { await p.click(`[data-v=${v}]`); await p.waitForTimeout(300); }
-  await p.click("[data-v=geo]");
-  assert.ok(await p.locator("#gd-fig canvas").count() > 0);
+  await p.click("[data-v=kartes]");
+  assert.ok(await p.locator("#v-kartes canvas").count() > 0);
   await p.emulateMedia({ colorScheme: "light" }); await p.waitForTimeout(400);
   await p.emulateMedia({ colorScheme: "dark" }); await p.waitForTimeout(400);
   assert.deepEqual(p.errors, []);

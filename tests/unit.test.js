@@ -219,6 +219,16 @@ test("kodējums windows-1257: robežu DBF ar .cpg 1257 dod tās pašas 42 terito
   assert.deepEqual(r.n, await p.evaluate(() => [...NAMES].sort()));
 });
 
+test("ģeodati 1. jautājums: pareizā atbilde ir tālākais objekts savā teritorijā", async () => {
+  const r = await p.evaluate(() => {
+    S.ter = "Cēsu novads"; S.tab = "geo"; renderGeo();
+    const ks = ["d_veik", "d_skola", "d_bd", "d_pt"], g = GD["Cēsu novads"], mx = ks.reduce((a, k) => g[k] > g[a] ? k : a);
+    return { mx, ok: QDEF.g1(mx).ok, others: ks.filter(k => k !== mx).map(k => QDEF.g1(k).ok) };
+  });
+  assert.ok(r.ok, r.mx);
+  assert.deepEqual(r.others, [false, false, false]);
+});
+
 test("lapā nav JavaScript kļūdu", async () => {
   assert.deepEqual(p.errors, []);
 });

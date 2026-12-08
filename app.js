@@ -789,12 +789,11 @@ function renderGeo() {
   const rows = DIST.map(x => ({ l: x.l, warn: x.warn, f: n => GD[n][x.k], d: 0 })).concat(DENS.map(([o, l]) => ({ l, f: n => objVal(o, "1000", n), d: 2 })))
     .concat([["slimn", "Slimnīcu skaits"], ["polikl", "Poliklīniku skaits"], ["prakse", "Ārstu prakšu skaits"], ["skola", "Skolu skaits"], ["bd", "Bērnudārzu skaits"], ["veik", "Veikalu skaits"], ["pt", "Sabiedriskā transporta pieturu skaits"]].map(([o, l]) => ({ l, warn: OBJ[o].warn, f: n => OBJ[o].f(n), d: 0 })));
   $("geo-tab").innerHTML = `<tr><th>Rādītājs</th><th>${t ? esc(t) : "—"}</th><th>Mediāna</th><th>Min</th><th>Max</th></tr>` + rows.map(r => { const xs = NAMES.map(r.f); return `<tr><td>${esc(r.l)}${r.warn ? ' <span title="OSM dati var būt nepilnīgi">⚠</span>' : ""}</td><td>${t ? fx(r.f(t), r.d) : "–"}</td><td>${fx(median(xs), r.d)}</td><td>${fx(Math.min(...xs), r.d)}</td><td>${fx(Math.max(...xs), r.d)}</td></tr>`; }).join("");
-  const sel = $("gd-sel"); sel.innerHTML = DIST.map(x => `<option value="${x.k}"${S.gdMap === x.k ? " selected" : ""}>${esc(x.l)}${x.warn ? " ⚠" : ""}</option>`).join("");
-  drawGdMap();
-  const g1o = ["Ludzas novads", "Līvānu novads", "Kuldīgas novads", "Rīga"], g1x = Object.fromEntries(NAMES.map(n => [n, GD[n].d_veik])), g1a = NAMES.reduce((a, n) => g1x[n] > g1x[a] ? n : a, NAMES[0]);
+
+  const G1 = [["d_veik", "Veikals"], ["d_skola", "Skola"], ["d_bd", "Bērnudārzs"], ["d_pt", "Sabiedriskā transporta pietura"]];
   const G3 = ["Uzskatīt, ka Latvijā ārstu prakšu nav", "Atzīmēt, ka OSM datos prakses nav atzīmētas kā atsevišķs objektu veids, un rādītāju neizmantot vai izmantot piesardzīgi", "Aizstāt visus attālumus līdz ārstam ar nullēm", "Piešķirt šim rādītājam lielāko svaru, jo tas ir neparasts"];
   $("geo-q").innerHTML = `<h3>Jautājumi ${ptLab("3")}</h3>
-    ${qBlock("g1", "1. Kurā teritorijā vidējais attālums no dzīvojamām ēkām līdz veikalam ir vislielākais?", shuffle(g1o, "g1"), a => ({ ok: a === g1a, r: g1a, rl: g1a, ex: `${g1a}: ${f0(g1x[g1a])} m; mediāna ${f0(median(Object.values(g1x)))} m.` }))}
+    ${t ? qBlock("g1", `1. Līdz kuram no šiem objektiem ${esc(t)} vidējais attālums no dzīvojamām ēkām ir vislielākais?`, G1.map(([k, l]) => ({ v: k, l })), a => { const g = GD[S.ter], mx = G1.reduce((b, [k]) => g[k] > g[b] ? k : b, G1[0][0]), lab = G1.find(x => x[0] === mx)[1]; return { ok: a === mx, r: mx, rl: lab, ex: G1.map(([k, l]) => `${l.toLowerCase()} ${f0(g[k])} m`).join("; ") + "." }; }) : `<p class="msg warn">1. jautājums parādīsies, kad izvēlēsieties teritoriju.</p>`}
     ${t ? qBlock("g2", `2. Vai ${esc(t)} vidējais attālums līdz skolai ir mazāks nekā 42 teritoriju mediāna?`, ["Jā", "Nē"], a => { const md = median(NAMES.map(n => GD[n].d_skola)), v = GD[S.ter].d_skola < md ? "Jā" : "Nē"; return { ok: a === v, r: v, rl: v, ex: `${S.ter}: ${f0(GD[S.ter].d_skola)} m; mediāna ${f0(md)} m.` }; }) : `<p class="msg warn">2. jautājums parādīsies, kad izvēlēsieties teritoriju.</p>`}
     ${qBlock("g3", "3. Ārstu prakšu skaits visās teritorijās ir 0, bet vidējais attālums līdz ārstam ir aprēķināts. Ko analītiķim darīt?", shuffle(G3, "g3"), a => ({ ok: a === G3[1], r: G3[1], rl: G3[1], ex: "Ārsti OSM datos atzīmēti citādi (piemēram, kā „doctors” punkti ēkās), tāpēc prakšu skaits nav ticams. Ja nepilnīgu rādītāju izmanto bez piesardzības, secinājumi var būt maldinoši." }))}`;
 }
@@ -1052,20 +1051,19 @@ function renderView(v) {
 function renderAll() { withFocus(() => { renderTop(); renderView(S.tab); }); }
 
 /* ================= notikumi ================= */
-const DEP = ["sw", "g2", "a3a", "a3b", "a4", "b1a", "b1b", "b4a", "b4b", "b5", "b6"];
+const DEP = ["sw", "g1", "g2", "a3a", "a3b", "a4", "b1a", "b1b", "b4a", "b4b", "b5", "b6"];
 let pendingTer = null;
 function setTer(n) { S.ter = n; S.sc = null; S.scI = null; S.likely = ""; S.b5x = ""; DEP.forEach(k => delete S.q[k]); delete TMP.sw; ensureSc(); save(); renderAll(); }
 $("ter").addEventListener("change", e => {
   const n = e.target.value; if (n === S.ter) return;
   const has = DEP.some(k => S.q[k]) || (S.sc && S.scI && S.sc.some((s, i) => s.nat !== S.scI[i].nat || s.mig !== S.scI[i].mig));
-  if (S.ter && has) { pendingTer = n; $("chg-t").textContent = `Mainot teritoriju uz „${n}”, tiks dzēstas atbildes, kas attiecas uz teritoriju (3. ģeodatu 2. jautājums, 4.4, A3–A4, Prognoze).`; $("chg").hidden = false; e.target.value = S.ter; return; }
+  if (S.ter && has) { pendingTer = n; $("chg-t").textContent = `Mainot teritoriju uz „${n}”, tiks dzēstas atbildes, kas attiecas uz teritoriju (ģeodatu 1. un 2. jautājums, 4.4, A3–A4, Prognoze).`; $("chg").hidden = false; e.target.value = S.ter; return; }
   setTer(n);
 });
 $("chg-y").addEventListener("click", () => { $("chg").hidden = true; if (pendingTer) setTer(pendingTer); pendingTer = null; });
 $("chg-n").addEventListener("click", () => { $("chg").hidden = true; pendingTer = null; });
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-v]"); if (b) { show(b.dataset.v); window.scrollTo(0, 0); } });
 ["who", "who2"].forEach(id => $(id).addEventListener("input", e => { S.who = e.target.value; save(); const o = id === "who" ? "who2" : "who"; $(o).value = S.who; }));
-$("gd-sel").addEventListener("change", e => { S.gdMap = e.target.value; save(); drawGdMap(); });
 document.addEventListener("toggle", e => { const d = e.target; if (d.dataset && d.dataset.inst) { S.open[d.dataset.inst] = d.open; save(); } }, true);
 document.addEventListener("change", e => {
   const t = e.target, d = t.dataset;

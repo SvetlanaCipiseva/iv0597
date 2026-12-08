@@ -62,7 +62,7 @@ function buildReport(im) {
   const dAll = DIST.filter(x => !x.warn).map(x => ({ l: x.l.replace("Vidējais attālums līdz ", "").replace(", m", ""), rk: indRank(n => GD[n][x.k], t, -1) }));
   const near = dAll.filter(x => x.rk <= 14).map(x => x.l), far = dAll.filter(x => x.rk >= 29).map(x => x.l);
   Pp(`Salīdzinot ar citām teritorijām, ${t} iedzīvotājiem ${near.length ? "tuvāk nekā vairumā teritoriju ir " + listLv(near) : "neviens pakalpojums nav izteikti tuvāk nekā citur"}; ${far.length ? "tālāk – " + listLv(far) : "neviens nav izteikti tālāk"}.`);
-  Pp(`1. jautājums (lielākais attālums līdz veikalam): ${qRes("g1")}. 2. jautājums (attālums līdz skolai un mediāna): ${qRes("g2")}. 3. jautājums (ārstu prakses OSM datos): ${qRes("g3")}.`, "Atbildes: ");
+  Pp(`1. jautājums (līdz kuram objektam teritorijā ir vistālāk): ${qRes("g1")}. 2. jautājums (attālums līdz skolai un mediāna): ${qRes("g2")}. 3. jautājums (ārstu prakses OSM datos): ${qRes("g3")}.`, "Atbildes: ");
   Img(im.gd, "Vidējais attālums no dzīvojamām ēkām līdz veikalam. Avots: OpenStreetMap, 2024.", 0.8);
   // 4 kartes
   H2("3. Kartes");
