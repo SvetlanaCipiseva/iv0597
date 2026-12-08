@@ -908,7 +908,7 @@ function renderA() {
   const cand = [Rz.ok[0].n, Rz.ok[1].n, Rz.ok[2].n, R.ok[0].n !== Rz.ok[0].n ? R.ok[0].n : Rz.ok[3].n];
   const a3opts = S.q.a3b ? S.q.a3b.x : shuffle([...new Set(cand)].slice(0, 4), "a3b" + cand.join());
   $("a3").innerHTML = `<h3>A3. Divas normalizācijas metodes ${ptLab("A3")}</h3>
-    <p>Standartizācija rāda, par cik standartnovirzēm vērtība atšķiras no vidējās <span class="formula">z = (x − x̄) / s</span>; tādu pieeju izmantoja Latvijas teritorijas attīstības indeksa aprēķinā. Pārslēdziet metodi un salīdziniet reitingus.</p>
+    <p>Standartizācija rāda, par cik standartnovirzēm vērtība atšķiras no vidējās <span class="formula">z = (x − <span style="text-decoration:overline">x</span>) / s</span>, kur <span style="text-decoration:overline">x</span> – vidējā vērtība, s – standartnovirze; tādu pieeju izmantoja Latvijas teritorijas attīstības indeksa aprēķinā. Pārslēdziet metodi un salīdziniet reitingus.</p>
     <div class="opts" style="margin:8px 0">${[["mm", "Min–max"], ["z", "Standartizācija"]].map(([m, l]) => `<label><input type="radio" name="meth" data-meth="${m}"${S.meth === m ? " checked" : ""}>${l}</label>`).join("")}</div>
     <p class="note" id="a3-info">${esc(S.ter)}: min–max – ${me}. vieta; standartizācija – ${mz}. vieta.</p>
     ${qBlock("a3a", "1. Vai jūsu teritorijas vieta reitingā mainās, pārslēdzot metodi? (1 punkts)", ["Jā", "Nē"], a => { const ch = rankOf(compute(inds(), null, "mm"), S.ter) !== rankOf(compute(inds(), null, "z"), S.ter) ? "Jā" : "Nē"; return { ok: a === ch, r: ch, rl: ch }; })}
