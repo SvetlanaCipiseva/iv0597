@@ -979,12 +979,23 @@ function renderB() {
   drawLines(setupCanvas(f4, W4, 260), W4, 260, { x0: 2016, x1: 2026, title: "Aprēķins no 2021. gada un faktiskais", series: [{ pts: t.p.map((p, i) => [2016 + i, p]), c: P.ink, w: 2, marks: 1 }, { pts: X.btm, c: P.sc[1], dash: 1, end: "vidējā" }, { pts: X.bt20, c: P.sc[2], dash: 1, end: "2020" }] });
   const lk = S.likely === "" || S.likely == null ? null : +S.likely;
   const lkSel = id => `<select class="in" id="${id}" data-likely="1"><option value="">— izvēlieties —</option>${QN.map((q, i) => `<option value="${i}"${lk === i ? " selected" : ""}>${q}: ${esc(scName(i) !== q ? scName(i) : qLabel(q))}</option>`).join("")}</select>`;
+  const b5need = lk != null ? -X.sc[lk].r * X.P0 : 0, b5R = Math.max(200, Math.ceil(Math.abs(b5need) * 2.5 / 100) * 100);
+  const b5val = S.q.b5 ? S.q.b5.a : S.b5x, sw = c => `<i style="display:inline-block;width:22px;height:0;border-top:3px ${c[1]} ${c[0]};vertical-align:middle;margin-right:6px"></i>`;
   $("b5").innerHTML = `<h3>B5. Rīcībpolitikas mērķis ${ptLab("B5")}</h3>
-    <p class="th"><b>Teorija.</b> Scenārijs rāda, kas notiks, ja nekas netiks darīts. Rīcībpolitika jautā pretējo: ko vajag panākt, lai sasniegtu mērķi? Ja scenārija likme ir r, tad, lai iedzīvotāju skaits nemainītos, katru gadu papildus jāpiesaista apmēram <span class="formula">X = −r · P<sub>2026</sub></span> iedzīvotāju (iebraucēji vai papildu dzimušie). Šis skaitlis palīdz novērtēt, vai mērķis ir reāls: salīdziniet to ar pagātnes migrācijas saldo.</p>
-    <p>Izvēlieties scenāriju, kuru uzskatāt par visticamāko. Laukā „Papildu iedzīvotāji gadā” atrodiet, cik iedzīvotāju katru gadu teritorijai papildus jāpiesaista, lai 2035. gadā iedzīvotāju skaits būtu tāds pats kā 2026. gadā (${f0(X.P0)}). Lietotne pārbauda skaitli ar precizitāti ±5 % (1,5 punkti).</p>
+    <p class="th"><b>Teorija.</b> <b>Rīcībpolitikas mērķis</b> ir rezultāts, ko pašvaldība vēlas sasniegt, piemēram: „2035. gadā iedzīvotāju skaits nav mazāks kā 2026. gadā”. Scenārijs rāda, kas notiks, ja nekas netiks darīts. Mērķis jautā pretējo: <b>cik daudz jāmaina</b>, lai rezultāts būtu cits? Šajā uzdevumā pieņemam, ka pašvaldība ar pasākumiem (mājokļi, darbvietas, atbalsts ģimenēm) katru gadu papildus piesaista <b>X</b> iedzīvotāju – iebraucējus vai papildu dzimušos. Iegūto X salīdziniet ar pagātnes migrācijas saldo: ja vajag daudz vairāk, nekā teritorija jebkad ir piesaistījusi, mērķis nav reāls.</p>
+    <p><b>Kā lasīt grafiku:</b></p>
+    <ul style="margin:0 0 8px 0;padding-left:20px">
+      <li>${sw([PAL().sc[lk == null ? 0 : lk], "solid"])}<b>Krāsainā līnija</b> – izvēlētais scenārijs bez rīcības (kā B3).</li>
+      <li>${sw([PAL().pol, "dashed"])}<b>Raustītā līnija</b> – tas pats scenārijs, ja katru gadu papildus piesaista X iedzīvotāju.</li>
+      <li>${sw([PAL().mut, "dotted"])}<b>Pelēkā horizontālā līnija</b> – 2026. gada iedzīvotāju skaits (${f0(X.P0)}), t. i., mērķa līmenis.</li>
+    </ul>
+    <p><b>Uzdevums.</b> 1) Izvēlieties scenāriju, kuru uzskatāt par visticamāko. 2) Mainiet X (ar slīdni vai ierakstot skaitli), līdz <b>raustītā līnija sakrīt ar pelēko horizontālo līniju</b> – tad iedzīvotāju skaits 2035. gadā ir tāds pats kā 2026. gadā. Zem grafika uzreiz redzams, cik iedzīvotāju būtu 2035. gadā un cik tālu tas ir no mērķa. 3) Apstipriniet skaitli (1,5 punkti, pieļaujamā kļūda ±5 %).</p>
     <div class="row"><div><label for="likely">Visticamākais scenārijs</label>${lkSel("likely")}</div>
-    <div><label for="b5x">Papildu iedzīvotāji gadā</label><input class="in" id="b5x" data-b5x="1" inputmode="numeric" value="${esc(S.q.b5 ? S.q.b5.a : S.b5x)}"${S.q.b5 ? " disabled" : ""}></div></div>
+    <div><label for="b5x">X – papildu iedzīvotāji gadā</label><input class="in" id="b5x" data-b5x="1" inputmode="numeric" value="${esc(b5val)}"${S.q.b5 || lk == null ? " disabled" : ""}></div></div>
+    ${lk != null && !S.q.b5 ? `<div class="sl" style="margin:6px 0 4px"><label for="b5r">X</label><input id="b5r" type="range" min="${-b5R}" max="${b5R}" step="1" value="${num(parseFloat(b5val)) ? parseFloat(b5val) : 0}" data-b5r="1" aria-label="X – papildu iedzīvotāji gadā"><output id="b5o">${esc(b5val || "0")}</output></div>` : ""}
     <div class="fig" id="b5-fig"></div><div class="legend" id="b5-leg"></div>
+    <div id="b5-res" class="msg"></div>
+    ${lk != null ? `<details class="inst"><summary>Padoms: kā to aprēķināt</summary><p style="margin:4px 0 12px">Scenārijā ${esc(QN[lk])} gada likme ir r = (dabiskais pieaugums + migrācija) / 1000 = (${sg(S.sc[lk].nat)} ${S.sc[lk].mig < 0 ? "−" : "+"} ${fx(Math.abs(S.sc[lk].mig))}) / 1000 = ${sg(X.sc[lk].r * 1000, 1)} ‰. Tātad bez rīcības pirmajā gadā iedzīvotāju skaits mainās par r · P<sub>2026</sub> = ${sg(X.sc[lk].r * 1000, 1)} / 1000 · ${f0(X.P0)} ≈ ${sg(X.sc[lk].r * X.P0, 0)} cilvēku. Lai skaits nemainītos, tieši tik daudz katru gadu jākompensē: <span class="formula">X = −r · P<sub>2026</sub></span>. Ja scenārijs paredz pieaugumu, X būs negatīvs.</p></details>` : ""}
     ${S.q.b5 ? `<div class="fb ${S.q.b5.ok ? "ok" : "bad"}">${S.q.b5.ok ? "Pareizi." : "Nepareizi. Pareizā atbilde: ap " + esc(S.q.b5.rl) + " iedzīvotāju gadā."}</div>` : `<button class="btn small" data-lockb5="1"${lk == null || S.b5x === "" ? " disabled" : ""}>Apstiprināt skaitli</button>`}
     <div class="row"><div><label for="mer">Kurš pasākums to varētu panākt? (0,5 punkti, nepareizas atbildes nav)</label><select class="in" id="mer" data-mer="1"><option value="">— izvēlieties —</option>${MEAS.map(m => `<option${S.mer === m ? " selected" : ""}>${esc(m)}</option>`).join("")}</select></div></div>`;
   updB5();
@@ -1016,6 +1027,12 @@ function updB5() {
   const pol = X.proj(s.r + x / X.P0), W = Math.min(fig.clientWidth || 900, 1000), H = 280;
   drawLines(setupCanvas(fig, W, H), W, H, { x0: 2026, x1: 2035, title: "Scenārijs un rīcībpolitikas mērķis", series: [{ pts: s.pts, c: P.sc[lk], w: 2.4, end: s.q }, { pts: pol, c: P.pol, w: 2.4, dash: 1, end: "ar mērķi" }], hlines: [{ y: X.P0, c: P.mut }] });
   $("b5-leg").innerHTML = `<span><i style="background:${P.sc[lk]}"></i>${esc(s.q)}</span><span><i style="background:${P.pol}"></i>${esc(s.q)} + ${f0(x)} iedz. gadā: 2035. gadā ${f0(pol[9][1])}</span><span>- - - 2026. gada līmenis ${f0(X.P0)}</span>`;
+  const res = $("b5-res");
+  if (res) {
+    const need = -s.r * X.P0, tol = Math.max(0.05 * Math.abs(need), 2), d35 = pol[9][1] - X.P0, hit = Math.abs(x - need) <= tol;
+    res.className = "msg " + (hit ? "ok" : "warn");
+    res.innerHTML = `Bez rīcības (${esc(s.q)}) 2035. gadā: <b>${f0(s.p35)}</b> iedz. (${sg(s.p35 - X.P0, 0)} pret 2026). Ar X = <b>${f0(x)}</b> gadā 2035. gadā: <b>${f0(pol[9][1])}</b> iedz.; starpība no mērķa (${f0(X.P0)}): <b>${sg(d35, 0)}</b>. ` + (hit ? "✓ Raustītā līnija sakrīt ar pelēko – varat apstiprināt." : d35 < 0 ? "Raustītā līnija ir zem mērķa – palieliniet X." : "Raustītā līnija ir virs mērķa – samaziniet X.");
+  }
 }
 function lockB5() {
   const lk = S.likely === "" || S.likely == null ? null : +S.likely; if (lk == null || S.b5x === "") return;
@@ -1091,7 +1108,8 @@ document.addEventListener("input", e => {
   if (d.w) { S.w[d.w] = +t.value; const o = $("wo-" + d.w); if (o) o.textContent = t.value; save(); updA2(); renderTop(); return; }
   if (d.sv != null) { S.sc[+d.sv][d.k] = +t.value; save(); updB3(); renderTop(); return; }
   if (d.sn != null) { S.sc[+d.sn].n = t.value; save(); updB3(); return; }
-  if (d.b5x) { S.b5x = t.value.trim(); save(); updB5(); const b = document.querySelector("[data-lockb5]"); if (b) b.disabled = S.likely === "" || S.b5x === ""; return; }
+  if (d.b5r) { S.b5x = t.value; const i = $("b5x"); if (i) i.value = t.value; const o = $("b5o"); if (o) o.textContent = t.value; save(); updB5(); const b = document.querySelector("[data-lockb5]"); if (b) b.disabled = S.likely === ""; return; }
+  if (d.b5x) { S.b5x = t.value.trim(); const r = $("b5r"), v = parseFloat(S.b5x.replace(",", ".")); if (r && num(v)) r.value = v; const o = $("b5o"); if (o) o.textContent = S.b5x; save(); updB5(); const b = document.querySelector("[data-lockb5]"); if (b) b.disabled = S.likely === "" || S.b5x === ""; return; }
 });
 document.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
