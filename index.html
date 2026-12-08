@@ -64,9 +64,9 @@ a{color:var(--co)}
   </div>
   <div class="wrap"><nav class="tabs" role="tablist" id="tabs">
     <button role="tab" data-v="sakums">Sākums</button>
-    <button role="tab" data-v="dati">Dati (2.)</button>
-    <button role="tab" data-v="geo">Ģeodati (3.)</button>
-    <button role="tab" data-v="kartes">Kartes (4.)</button>
+    <button role="tab" data-v="dati">Dati</button>
+    <button role="tab" data-v="geo">Ģeodati</button>
+    <button role="tab" data-v="kartes">Kartes</button>
     <button role="tab" data-v="a">Analīze</button>
     <button role="tab" data-v="b">Prognoze</button>
     <button role="tab" data-v="r">Atskaite</button>
@@ -215,7 +215,7 @@ p.th{background:var(--bg);border-left:4px solid var(--co);border-radius:0 6px 6p
     </table></div>
     <p class="note">Programmēt nevajag, bet domāt gan: kurus datus ņemt, vai tie ir ticami, kurus rādītājus uzskatīt par svarīgiem un kā interpretēt rezultātu – to izlemj analītiķis, nevis rīks.</p>
   </div>
-  <div class="next"><button class="btn fill" data-next="dati">Tālāk: Dati (2.) →</button></div>
+  <div class="next"><button class="btn fill" data-next="dati">Tālāk: Dati →</button></div>
 </section>
 
 <!-- ========== DATI ========== -->
@@ -230,7 +230,7 @@ p.th{background:var(--bg);border-left:4px solid var(--co);border-radius:0 6px 6p
     <p>Zemāk ir astoņi papildu rādītāji no CSP. Tie jau ir sagatavoti par visām 42 teritorijām; jums tie jāsavāc – nospiediet „Lejupielādēt” (0,5 punkti par katru). Tiek saglabāts CSV fails, un rādītājs parādās kartēs un analīzē.</p>
   </div>
   <div id="col-cards"></div>
-  <div class="next"><button class="btn fill" data-next="geo">Tālāk: Ģeodati (3.) →</button></div>
+  <div class="next"><button class="btn fill" data-next="geo">Tālāk: Ģeodati →</button></div>
 </section>
 
 <!-- ========== ĢEODATI ========== -->
@@ -248,7 +248,7 @@ p.th{background:var(--bg);border-left:4px solid var(--co);border-radius:0 6px 6p
     <div class="fig" id="gd-fig"></div>
   </div>
   <div class="task" id="geo-q"></div>
-  <div class="next"><button class="btn fill" data-next="kartes">Tālāk: Kartes (4.) →</button></div>
+  <div class="next"><button class="btn fill" data-next="kartes">Tālāk: Kartes →</button></div>
 </section>
 
 <!-- ========== KARTES ========== -->
@@ -297,6 +297,8 @@ p.th{background:var(--bg);border-left:4px solid var(--co);border-radius:0 6px 6p
     <h3>Kas ir scenāriju matrica 2×2</h3>
     <p><b>Kas tā ir.</b> Scenāriju matrica ir stratēģiskās plānošanas metode, kurā nākotni apraksta ar diviem galvenajiem nenoteiktības faktoriem. Katram faktoram ir divi poli: labvēlīgais (A) un nelabvēlīgais (B). Abus faktorus novieto uz divām asīm, un iegūst četrus kvadrantus – četrus atšķirīgus, bet loģiskus nākotnes scenārijus: AA, AB, BA un BB.</p>
     <p><b>Kāpēc to izmanto.</b> Nākotni nevar precīzi paredzēt. Viena prognoze rada maldīgu pārliecību; četri scenāriji parāda iespējamo diapazonu – no labākā līdz sliktākajam. Pašvaldība var plānot rīcību, kas der vairākos scenārijos, un sagatavoties arī nelabvēlīgajam.</p>
+    <p><b>Asis – dzinējspēki, nevis sekas.</b> Reālajā plānošanā matricas asis ir ārēji nenoteiktības dzinējspēki: piemēram, ekonomiskā izaugsme un investīcijas, valsts reģionālā politika, attālinātā darba izplatība, liela uzņēmuma slēgšana pret jauna tehnoloģiju parka atvēršanu. Dabiskais pieaugums un migrācija ir šo dzinējspēku sekas – modeļa parametri, kas mainās atkarībā no tā, kurš scenārijs īstenojas. Tāpēc vispirms izdomā, kas notiek (piemēram, „rūpnīca slēgta” vai „atvērts tehnoloģiju parks”), un tikai pēc tam to pārvērš dabiskā pieauguma un migrācijas likmēs (‰). Šajā darbā faktori „Migrācija” un „Dzimstība” ir mācību vienkāršojums: ja tos izvēlaties, padomājiet, kādi cēloņi varētu izraisīt to labvēlīgo vai nelabvēlīgo attīstību.</p>
+    <p><b>Reālistisks dabiskā pieauguma koridors.</b> 2021–2025 dabiskais pieaugums pusei Latvijas teritoriju bija no −11 līdz −7 ‰ gadā (mediāna −8,4 ‰), Latgalē – līdz −18 ‰, un tikai dažos Pierīgas novados tuvu nullei vai pozitīvs. To nosaka iedzīvotāju vecuma struktūra, kas mainās lēni. Tāpēc teritorija, kurā tas ir −10 ‰, līdz 2035. gadam nevar sasniegt, piemēram, +5 ‰ – pat labvēlīgākajā scenārijā likme var uzlaboties tikai par dažām promilēm.</p>
     <p><b>Kā to rēķina.</b> Katram kvadrantam jūs pieņemat divas likmes gadā uz 1000 iedzīvotājiem: dabisko pieaugumu un migrācijas saldo. To summa r (uz vienu iedzīvotāju) nosaka iedzīvotāju skaita izmaiņas katru gadu: <span class="formula">P<sub>t</sub> = P<sub>2026</sub> · (1 + r)<sup>(t − 2026)</sup></span>. Piemēram, ja dabiskais pieaugums ir −8 ‰ un migrācija −2 ‰, tad r = −0,010, un iedzīvotāju skaits ik gadu samazinās par 1 %.</p>
   </div>
   <div class="task" id="b1"></div>
