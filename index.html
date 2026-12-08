@@ -142,6 +142,8 @@ p.th{background:var(--bg);border-left:4px solid var(--co);border-radius:0 6px 6p
 .intro{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px}
 .intro p{margin:6px 0;max-width:85ch;font-size:15px}
 @media(min-width:900px){#sw .opts{flex-wrap:nowrap}#sw .opts label{white-space:nowrap}}
+.vars{margin:4px 0 10px;padding-left:20px;font-size:14px;color:var(--mut,#4a4f6a)}
+.vars li{margin:2px 0}
 .next{display:flex;justify-content:flex-end;margin-top:20px}
 .pubnote{background:#fff3d6;color:#3d2a00;padding:10px 0;font-size:15px}
 @media(max-width:600px){table.stack tr{display:grid;grid-template-columns:1fr;border-bottom:1px solid var(--line);padding:6px 0}table.stack td,table.stack th{border:0;padding:2px 4px;text-align:left;white-space:normal}}
@@ -274,9 +276,11 @@ p.th{background:var(--bg);border-left:4px solid var(--co);border-radius:0 6px 6p
   <div class="task">
     <h3>Kā veido saliktu indeksu</h3>
     <p><b>1. Salīdzināmi rādītāji.</b> Absolūtie skaitļi izceļ lielākās teritorijas. Pārrēķinot uz 1000 iedzīvotājiem vai procentos, teritorijas var salīdzināt neatkarīgi no lieluma.</p>
-    <p><b>2. Normalizācija.</b> Rādītājiem ir dažādas mērvienības (eiro, procenti, metri), tāpēc katru pārrēķina vienā skalā no 0 līdz 1: sliktākā vērtība – 0, labākā – 1. <span class="formula">x<sub>norm</sub> = (x − x<sub>min</sub>) / (x<sub>max</sub> − x<sub>min</sub>)</span></p>
+    <p><b>2. Normalizācija.</b> Rādītājiem ir dažādas mērvienības (eiro, procenti, metri), tāpēc katru pārrēķina vienā skalā no 0 līdz 1: sliktākā vērtība – 0, labākā – 1. <span class="formula">x<sub>norm</sub> = (x − x<sub>min</sub>) / (x<sub>max</sub> − x<sub>min</sub>)</span>, kur:</p>
+    <ul class="vars"><li><b>x</b> – rādītāja vērtība teritorijā;</li><li><b>x<sub>min</sub></b>, <b>x<sub>max</sub></b> – mazākā un lielākā šī rādītāja vērtība 42 teritorijās;</li><li><b>x<sub>norm</sub></b> – normalizētā vērtība no 0 līdz 1 (rādītājiem ar virzienu „−” izmanto 1 − x<sub>norm</sub>).</li></ul>
     <p><b>3. Virziens.</b> „+”: lielāka vērtība nozīmē lielāku potenciālu (darba samaksa). „−”: lielāka vērtība nozīmē mazāku potenciālu (bezdarbs, attālums līdz skolai) – skala apgriežas.</p>
-    <p><b>4. Svari.</b> Svars rāda, cik svarīgs ir rādītājs, skalā no 0 līdz 3: <b>0</b> – rādītājs netiek ņemts vērā, <b>1</b> – parasts svarīgums, <b>2</b> – divreiz svarīgāks par rādītāju ar svaru 1, <b>3</b> – trīsreiz svarīgāks. <span class="formula">I = Σ w<sub>i</sub>·x<sub>i,norm</sub> / Σ w<sub>i</sub> · 100</span> Praksē svarus nosaka eksperti, aptaujas vai statistiskas metodes.</p>
+    <p><b>4. Svari.</b> Svars rāda, cik svarīgs ir rādītājs, skalā no 0 līdz 3: <b>0</b> – rādītājs netiek ņemts vērā, <b>1</b> – parasts svarīgums, <b>2</b> – divreiz svarīgāks par rādītāju ar svaru 1, <b>3</b> – trīsreiz svarīgāks. Praksē svarus nosaka eksperti, aptaujas vai statistiskas metodes. Indeksu aprēķina kā svērto vidējo: <span class="formula">I = Σ w<sub>i</sub>·x<sub>i,norm</sub> / Σ w<sub>i</sub> · 100</span>, kur:</p>
+    <ul class="vars"><li><b>I</b> – teritorijas saliktais attīstības potenciāla indekss (0–100);</li><li><b>i</b> – rādītāja numurs (1., 2., 3. …);</li><li><b>w<sub>i</sub></b> – i-tā rādītāja svars (0–3);</li><li><b>x<sub>i,norm</sub></b> – i-tā rādītāja normalizētā vērtība (0–1);</li><li><b>Σ</b> – summa pa visiem rādītājiem.</li></ul>
   </div>
   <div class="task" id="a1"></div>
   <div class="task" id="a2"></div>
@@ -298,7 +302,9 @@ p.th{background:var(--bg);border-left:4px solid var(--co);border-radius:0 6px 6p
     <p><b>Kāpēc to izmanto.</b> Nākotni nevar precīzi paredzēt. Viena prognoze rada maldīgu pārliecību; četri scenāriji parāda iespējamo diapazonu – no labākā līdz sliktākajam. Pašvaldība var plānot rīcību, kas der vairākos scenārijos, un sagatavoties arī nelabvēlīgajam.</p>
     <p><b>Asis – dzinējspēki, nevis sekas.</b> Reālajā plānošanā matricas asis ir ārēji nenoteiktības dzinējspēki: piemēram, ekonomiskā izaugsme un investīcijas, valsts reģionālā politika, attālinātā darba izplatība, liela uzņēmuma slēgšana pret jauna tehnoloģiju parka atvēršanu. Dabiskais pieaugums un migrācija ir šo dzinējspēku sekas – modeļa parametri, kas mainās atkarībā no tā, kurš scenārijs īstenojas. Tāpēc vispirms izdomā, kas notiek (piemēram, „rūpnīca slēgta” vai „atvērts tehnoloģiju parks”), un tikai pēc tam to pārvērš dabiskā pieauguma un migrācijas likmēs (‰). Šajā darbā faktori „Migrācija” un „Dzimstība” ir mācību vienkāršojums: ja tos izvēlaties, padomājiet, kādi cēloņi varētu izraisīt to labvēlīgo vai nelabvēlīgo attīstību.</p>
     <p><b>Reālistisks dabiskā pieauguma koridors.</b> 2021–2025 dabiskais pieaugums pusei Latvijas teritoriju bija no −11 līdz −7 ‰ gadā (mediāna −8,4 ‰), Latgalē – līdz −18 ‰, un tikai dažos Pierīgas novados tuvu nullei vai pozitīvs. To nosaka iedzīvotāju vecuma struktūra, kas mainās lēni. Tāpēc teritorija, kurā tas ir −10 ‰, līdz 2035. gadam nevar sasniegt, piemēram, +5 ‰ – pat labvēlīgākajā scenārijā likme var uzlaboties tikai par dažām promilēm.</p>
-    <p><b>Kā to rēķina.</b> Katram kvadrantam jūs pieņemat divas likmes gadā uz 1000 iedzīvotājiem: dabisko pieaugumu un migrācijas saldo. To summa r (uz vienu iedzīvotāju) nosaka iedzīvotāju skaita izmaiņas katru gadu: <span class="formula">P<sub>t</sub> = P<sub>2026</sub> · (1 + r)<sup>(t − 2026)</sup></span>. Piemēram, ja dabiskais pieaugums ir −8 ‰ un migrācija −2 ‰, tad r = −0,010, un iedzīvotāju skaits ik gadu samazinās par 1 %.</p>
+    <p><b>Kā to rēķina.</b> Katram kvadrantam jūs pieņemat divas likmes gadā uz 1000 iedzīvotājiem: dabisko pieaugumu un migrācijas saldo. To summa r (uz vienu iedzīvotāju) nosaka iedzīvotāju skaita izmaiņas katru gadu: <span class="formula">P<sub>t</sub> = P<sub>2026</sub> · (1 + r)<sup>(t − 2026)</sup></span>, kur:</p>
+    <ul class="vars"><li><b>P<sub>t</sub></b> – iedzīvotāju skaits gada t sākumā;</li><li><b>P<sub>2026</sub></b> – iedzīvotāju skaits 2026. gada sākumā (pēdējie faktiskie dati);</li><li><b>r</b> – gada izmaiņu likme: (dabiskais pieaugums + migrācijas saldo, ‰) / 1000;</li><li><b>t</b> – gads (2027 … 2035), <b>t − 2026</b> – cik gadu pagājis kopš 2026.</li></ul>
+    <p>Piemēram, ja dabiskais pieaugums ir −8 ‰ un migrācija −2 ‰, tad r = −0,010, un iedzīvotāju skaits ik gadu samazinās par 1 %.</p>
   </div>
   <div class="task" id="b1"></div>
   <div class="task" id="b2"></div>
