@@ -44,3 +44,41 @@ test("drošība: lapa neielādē skriptus no citām vietnēm", async () => {
   const ext = await p.evaluate(() => [...document.scripts].map(s => s.src).filter(s => s && !s.startsWith(location.origin)));
   assert.deepEqual(ext, []);
 });
+
+test("drošība: bojāta struktūra derīgā failā (sc nav masīvs, w = null, vals = null) – lapa strādā", { timeout: 120000 }, async () => {
+  const p = await T.page();
+  const bad = { app: "IV0597", S: { ter: "Cēsu novads", sc: "not-an-array", scI: 5, w: null, q: { a1: { a: 1, n: "x" }, a3b: { a: "x", ok: true, x: "abc" }, sw: { a: null } },
+    up: { irs: { status: "ok", vals: null }, dva: { status: "ok", vals: { "Rīga": "x", "Cēsu novads": { "2024": 5 } } }, rig: "x" }, hm: { h1: "x", h2: { m: 5 } }, dm: [1, 2], col: { bezd: { a: 1 }, xx: 1 }, dir: { bezd: 7 }, geo: "ok" } };
+  const f = path.join(os.tmpdir(), "bad.json"); fs.writeFileSync(f, JSON.stringify(bad));
+  await p.setInputFiles("#v-sakums [data-progload]", f);
+  await p.waitForFunction(() => S.ter === "Cēsu novads");
+  for (const v of ["sakums", "dati", "geo", "kartes", "a", "b", "r"]) { await p.click(`[data-v=${v}]`); await p.waitForTimeout(300); }
+  const st = await p.evaluate(() => ({ sc: Array.isArray(S.sc) && S.sc.length, up: Object.keys(S.up), w: typeof S.w, geo: S.geo }));
+  assert.ok(st.sc === false || st.sc === 4, "sc: " + st.sc);
+  assert.deepEqual(st.up, ["dva"]);
+  assert.equal(st.w, "object");
+  assert.equal(st.geo, null);
+  assert.deepEqual(p.errors, []);
+});
+
+test("drošība: pārāk lieli faili netiek nolasīti", { timeout: 60000 }, async () => {
+  const p = await T.page();
+  const big = path.join(os.tmpdir(), "big.json"); fs.writeFileSync(big, Buffer.alloc(21 * 1024 * 1024, 32));
+  await p.setInputFiles("#v-sakums [data-progload]", big);
+  await p.waitForTimeout(300);
+  assert.match(await p.locator("#v-sakums .prog-msg").innerText(), /pārāk liels/);
+  const bigCsv = path.join(os.tmpdir(), "big.csv"); fs.writeFileSync(bigCsv, Buffer.alloc(6 * 1024 * 1024, 32));
+  await p.click("[data-v=dati]");
+  await p.setInputFiles("#fi-irs", bigCsv);
+  await p.waitForTimeout(300);
+  assert.match(await p.locator("#ds-cards").innerText(), /pārāk liels/);
+  assert.deepEqual(p.errors, []);
+});
+
+test("drošība: GitHub versijā ir Content-Security-Policy", async () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const m = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/);
+  assert.ok(m, "nav CSP");
+  assert.match(m[1], /script-src 'self'(;|$)/);
+  assert.match(m[1], /object-src 'none'/);
+});

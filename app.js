@@ -754,8 +754,11 @@ function renderDati() {
       ${done ? `<span class="msg ok" style="margin:0">✓ Savākts ${esc(S.col[c.k])}. ${t ? `${esc(t)}: ${fx(c.f(t), c.d)}; ` : ""}Latvijā no ${fx(Math.min(...xs), c.d)} līdz ${fx(Math.max(...xs), c.d)}, mediāna ${fx(median(xs), c.d)}.</span>` : ""}</div></div>`;
   }).join("");
 }
+const MAXMB = { geo: 100, csv: 5 };
 async function onFile(k, file) {
   if (!file) return;
+  const lim = (k === "geo" ? MAXMB.geo : MAXMB.csv) * 1024 * 1024;
+  if (file.size > lim) { ATT[k] = { E: [`Fails ir pārāk liels (${(file.size / 1048576).toFixed(1)} MB; atļauts līdz ${lim / 1048576} MB). Vai izvēlējāties pareizo failu?`], file: file.name }; renderAll(); return; }
   if (k === "geo") {
     ATT.geo = { busy: true, file: file.name }; renderAll();
     let r; try { r = await readBoundaryZip(file); } catch (e) { r = { E: ["Neizdevās nolasīt failu: " + (e && e.message || e)] }; }
@@ -1119,7 +1122,21 @@ function sanitizeState(x) {
   o.gdMap = inSet(o.gdMap, DIST.map(x => x.k), "d_veik"); o.a2 = inSet(o.a2, IND.map(i => i.k), ""); o.mer = inSet(o.mer, MEAS, "");
   o.likely = inSet(String(o.likely), ["0", "1", "2", "3"], ""); o.b5x = str(o.b5x).slice(0, 20); o.agree = !!o.agree; o.pdf = !!o.pdf;
   ["up", "col", "hm", "dm", "q", "dir", "w", "open"].forEach(k => { o[k] = obj(o[k]); });
-  Object.keys(o.up).forEach(k => { const u = o.up[k]; if (!DSK.includes(k) || !u || !["ok", "fb"].includes(u.status) || !u.vals || typeof u.vals !== "object") delete o.up[k]; });
+  Object.keys(o.up).forEach(k => {
+    const u = o.up[k];
+    if (!DSK.includes(k) || !u || typeof u !== "object" || !["ok", "fb"].includes(u.status) || !u.vals || typeof u.vals !== "object" || Array.isArray(u.vals)) return delete o.up[k];
+    const vals = {};
+    NAMES.forEach(n => { const t = u.vals[n]; if (!t || typeof t !== "object") return; vals[n] = {}; Object.keys(t).filter(y => /^\d{4}$/.test(y)).forEach(y => { const r = t[y]; if (!r || typeof r !== "object") return; vals[n][y] = {}; Object.keys(r).filter(c => /^[a-z]{1,4}$/.test(c)).forEach(c => { vals[n][y][c] = Number.isFinite(r[c]) ? r[c] : null; }); }); });
+    if (!Object.keys(vals).length) return delete o.up[k];
+    ["file", "at", "link"].forEach(f => { u[f] = str(u[f]); });
+    u.nrows = Number.isFinite(u.nrows) ? u.nrows : 0;
+    u.head = Array.isArray(u.head) ? u.head.slice(0, 20).map(str) : [];
+    u.prev = Array.isArray(u.prev) ? u.prev.slice(0, 10).filter(Array.isArray).map(r => r.slice(0, 20).map(v => typeof v === "number" ? String(v) : str(v))) : [];
+    u.warns = Array.isArray(u.warns) ? u.warns.slice(0, 10).map(str) : [];
+    u.raw = Array.isArray(u.raw) ? u.raw.slice(0, 400).filter(Array.isArray).map(r => r.slice(0, 20).map(v => typeof v === "number" && Number.isFinite(v) ? v : str(v))) : [];
+    u.title = str(u.title);
+    u.vals = vals;
+  });
   Object.keys(o.col).forEach(k => { if (!COLK[k]) delete o.col[k]; else o.col[k] = str(o.col[k]) || "–"; });
   Object.keys(o.hm).forEach(k => { const h = obj(o.hm[k]); if (!HM.some(t => t.k === k)) return delete o.hm[k]; o.hm[k] = { m: typeof h.m === "string" && /^(irs|dva|rig|ex):[a-z_]+$/.test(h.m) ? h.m : "", y: str(h.y).slice(0, 12), drawn: !!h.drawn }; });
   Object.keys(o.dm).forEach(k => { const h = obj(o.dm[k]); if (!DM.some(t => t.k === k)) return delete o.dm[k]; o.dm[k] = { o: OBJ[h.o] ? h.o : "", u: UNITS[h.u] ? h.u : "" }; });

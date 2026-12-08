@@ -397,6 +397,7 @@ function applyImport() {
 }
 async function importProgress(file) {
   if (!file) return;
+  if (file.size > 20 * 1024 * 1024) { progMsg("Fails ir pārāk liels – tas nav šīs lietotnes saglabātais darbs.", "bad"); return; }
   let d; try { d = JSON.parse(await file.text()); } catch (e) { d = null; }
   if (!d || d.app !== "IV0597" || !d.S || typeof d.S !== "object") { progMsg("Šis fails nav šīs lietotnes saglabātais darbs (vajag failu …_progress.json).", "bad"); return; }
   IMP = d;

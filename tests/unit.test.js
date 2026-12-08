@@ -182,6 +182,43 @@ test("atskaite: tiek izveidota bez „undefined” un „NaN”, ar StoryMap sad
   assert.ok(r.noScores);
 });
 
+test("Madonas novads: ja ir rinda „(no 01.07.2025.)”, izmanto to", async () => {
+  const r = await p.evaluate(b64 => { const u8 = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); const x = validateCSV("irs", u8.buffer, "IRS031.csv"); return x.res.vals["Madonas novads"]; }, fixtureB64("IRS031.csv"));
+  assert.equal(r["2023"].p, 30897);
+  assert.equal(r["2025"].p, 29922);
+  assert.equal(r["2024"].na, -321);
+});
+
+test("Madonas novads: ja ir tikai vecais dalījums, Madonu un Varakļānus saskaita", async () => {
+  const src = require("node:fs").readFileSync(require("./helpers").fixture("IRS031.csv"), "utf8");
+  const old = src.split(/\r?\n/).filter(l => !/no 01\.07\.2025/.test(l)).join("\r\n");
+  const row = (name, y) => old.split(/\r?\n/).find(l => l.startsWith(`"${name}","${y}"`)).split(",").slice(2).map(Number);
+  const r = await p.evaluate(txt => { const x = validateCSV("irs", new TextEncoder().encode(txt).buffer, "IRS031.csv"); return { E: x.E, v: x.res && x.res.vals["Madonas novads"] }; }, old);
+  assert.deepEqual(r.E, []);
+  for (const y of ["2023", "2024", "2025"]) {
+    const li = row("Madonas novads (līdz 01.07.2025.)", y), va = row("Varakļānu novads", y);
+    assert.equal(r.v[y].p, li[0] + va[0], "iedzīvotāji " + y);
+    assert.equal(r.v[y].na, li[2] + va[2], "dabiskais pieaugums " + y);
+    assert.equal(r.v[y].mi, li[3] + va[3], "migrācija " + y);
+  }
+});
+
+test("kodējums windows-1257: CSV tiek nolasīts tāpat kā UTF-8", async () => {
+  const r = await p.evaluate(([a, b]) => {
+    const dec = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
+    const u = validateCSV("irs", dec(a), "IRS031.csv"), w = validateCSV("irs", dec(b), "IRS031.csv");
+    return { E: w.E, same: JSON.stringify(u.res.vals) === JSON.stringify(w.res.vals), n: w.res && w.res.nrows };
+  }, [fixtureB64("IRS031.csv"), fixtureB64("IRS031_cp1257.csv")]);
+  assert.deepEqual(r.E, []);
+  assert.ok(r.same, "vērtības sakrīt");
+});
+
+test("kodējums windows-1257: robežu DBF ar .cpg 1257 dod tās pašas 42 teritorijas", async () => {
+  const r = await p.evaluate(async b64 => { const u8 = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); const x = await readBoundaryZip(new File([u8], "r.zip")); return { E: x.E, n: x.model ? Object.keys(x.model.t).sort() : [] }; }, fixtureB64("robezas_2026_cp1257.zip"));
+  assert.deepEqual(r.E, []);
+  assert.deepEqual(r.n, await p.evaluate(() => [...NAMES].sort()));
+});
+
 test("lapā nav JavaScript kļūdu", async () => {
   assert.deepEqual(p.errors, []);
 });
